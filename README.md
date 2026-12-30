@@ -1,25 +1,28 @@
-# Rong Zhao · Quantitative marketing
+# Rong Zhao | Research in quantitative marketing
 
-I study how well past purchases and campaign records predict customer behavior.
+My research asks when patterns in historical data remain useful for predicting subsequent behavior.
+In two independent studies, I examine how customer segmentation criteria and the timing of available information affect the evaluation of predictive models.
 
 ## Sole-authored working papers
 
 ### [Selecting RFM Customer Segmentations: Historical Clustering Criteria and Prospective Outcome Validity](paper-summaries/customer-segmentation.md)
 
-Do the groups that best describe past purchases also give the most accurate estimates of who will buy again?
-I held segment membership fixed and evaluated repurchase probabilities over the next 90 days.
-At the final evaluation in each dataset, the historical criteria agreed on a grouping. A finer grouping gave more accurate estimates in both datasets.
+Do the segments that best describe past purchases also give the most accurate estimates of 90-day repurchase probabilities?
+I held segment membership fixed and evaluated the estimates against later purchases.
+In both retail datasets, all four historical criteria agreed on the number of segments at the final evaluation.
+A finer segmentation gave more accurate estimates in each dataset.
 
 ### [Decision Time Information and the Validity of Response Models for Constrained Marketing](paper-summaries/response-models.md)
 
-If a bank can call only one in five customers, how well can it identify likely term deposit subscribers?
+How well can a bank identify likely term deposit subscribers if it can call only one in five customers?
 Call duration improves apparent accuracy, but the bank cannot know it before dialing.
-I ranked contact records using customer attributes and prior campaign history.
-The top fifth of the ranking captured a smaller share of subscribers in the final block of the source file than in a random holdout.
+I ranked contacts using customer attributes and prior campaign history.
+The top fifth captured a smaller share of subscribers in the final block of the source file than in a random holdout.
+The gap persisted when I matched the model fitting and calibration procedures.
 
 ## Earlier analyses
 
-The notebooks document earlier analyses. Neither is a replication package for the corresponding paper.
+The code and notebooks cover the earlier analyses only. Each paper summary explains what the later study added.
 
-- [Retail segmentation](project_1_retail_customer_segmentation/) describes four customer groups (K = 4) in UCI Online Retail. It does not evaluate later purchases.
-- [Bank marketing](project_2_bank_campaign_optimization/) covers the random holdout. The working paper also evaluates records in source-file order.
+- [Retail segmentation](project_1_retail_customer_segmentation/) describes four groups (K = 4) in UCI Online Retail. The paper evaluates subsequent purchases in Online Retail II and The Complete Journey.
+- [Bank marketing](project_2_bank_campaign_optimization/) compares response models on a random holdout. The paper also tests how the ranking performs when the evaluation follows the order of the source records.

@@ -12,9 +12,12 @@ Adding call duration makes the ranking look more accurate. The bank cannot use t
 
 ## How I evaluated the ranking
 
-For each test sample, I asked what fraction of all observed subscriptions came from the top 20% of ranked records.
-I compared a random holdout with the final fifth of the source file. The planning model captured a smaller share of subscriptions in the latter sample.
-The gap persisted when I matched the fitting and calibration procedures.
+Within each test sample, I measured the share of all observed subscribers in the top 20% of ranked records.
+The planning model captured a smaller share in the final fifth of the source file than in the original random holdout.
+
+The two analyses also differed in how I fit and calibrated the model.
+I repeated the random comparison with the fitting and calibration procedure I used for the source-order analysis.
+The gap persisted, so the change in procedure alone could not explain it.
 
 The file lacks complete dates for individual contacts, so the ordered comparison tests sensitivity to record order.
 It cannot establish how the model would perform in a future campaign.
@@ -22,7 +25,7 @@ The analysis measures how well the model identifies likely subscribers. It does 
 
 ## Related work in this repository
 
-The [earlier bank analysis](../project_2_bank_campaign_optimization/) documents the random holdout and the comparison of predictors available at different stages.
-It does not reproduce the paper's tests in source-file order.
+The [earlier bank analysis](../project_2_bank_campaign_optimization/) reports 45.5% capture in the original random holdout.
+The paper adds the source-order evaluation and the matched random comparison. The public code covers only the original analysis.
 
 [Both working papers](../README.md)

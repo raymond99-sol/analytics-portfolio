@@ -1,6 +1,8 @@
-# Paper-Ready Results
+# Results for the original bank marketing analysis
 
-All values below are generated from saved machine-readable outputs. This is manuscript input, not a completed paper.
+These results describe the [earlier analysis](README.md) and its original random holdout.
+The [working paper](../paper-summaries/response-models.md) adds a source-order evaluation and a matched random comparison.
+The [saved outputs](outputs/) contain the underlying tables.
 
 ## Sample and estimand
 
@@ -8,7 +10,7 @@ The UCI extract contains 41,188 contact records. The primary analysis removes 12
 
 ## Decision-time information set
 
-The conservative primary specification uses 10 planning-time predictors: `age`, `job`, `marital`, `education`, `default`, `housing`, `loan`, `pdays`, `previous`, `poutcome`. Raw `campaign`, scheduled-contact fields, contemporaneous macroeconomic fields, and post-contact `duration` are excluded. `campaign_prior = campaign - 1` is used only in operational sensitivity analysis. This implements decision C: compare multiple information sets while retaining the strict planning set as primary.
+The conservative primary specification uses 10 planning-time predictors: `age`, `job`, `marital`, `education`, `default`, `housing`, `loan`, `pdays`, `previous`, `poutcome`. Raw `campaign`, scheduled-contact fields, contemporaneous macroeconomic fields, and post-contact `duration` are excluded. `campaign_prior = campaign - 1` is used only in operational sensitivity analysis.
 
 ## Model development and validation
 

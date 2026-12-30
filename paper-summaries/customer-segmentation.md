@@ -10,18 +10,19 @@ I studied individual customers in UCI's [Online Retail II](https://doi.org/10.24
 At each evaluation date, I used the preceding 180 days of purchases to measure recency, frequency, and monetary value (RFM).
 I formed several candidate groupings with K-means. I used four criteria to assess how clearly the groups differed in their purchase histories and how stable the assignments were.
 
-I kept each customer's or household's group fixed. I split the sample into five folds. For each held-out fold, I estimated each group's 90-day repurchase rate using the other four folds.
+I kept group membership fixed and split the sample into five folds. For each held-out fold, I estimated each group's 90-day repurchase rate from the other four folds.
 I compared the estimates with actual purchases using the Brier score, the mean squared difference between a predicted probability and the observed outcome.
 
 ## What the comparison shows
 
-At the final evaluation in each dataset, all four historical criteria selected the same number of groups.
-A finer grouping gave more accurate repurchase probabilities in each case, but the best-performing count differed across the two datasets.
-Only after observing later purchases could I tell which grouping performed best at each evaluation date.
+At the final evaluation in each dataset, all four historical criteria agreed on the number of groups.
+In both cases, a finer grouping produced a lower Brier score. The number of groups with the lowest score differed across datasets.
+
+This comparison required observing later purchases. It shows why agreement among historical criteria alone cannot tell a retailer which grouping will best predict repurchase.
 
 ## Related work in this repository
 
-The [earlier four-group exercise](../project_1_retail_customer_segmentation/) uses UCI Online Retail, a different dataset from Online Retail II.
-It describes past spending. It does not reproduce the two studies in this paper.
+The [earlier four-group exercise](../project_1_retail_customer_segmentation/) describes past spending in UCI Online Retail.
+The exercise uses a different dataset and does not evaluate later purchases.
 
 [Both working papers](../README.md)
