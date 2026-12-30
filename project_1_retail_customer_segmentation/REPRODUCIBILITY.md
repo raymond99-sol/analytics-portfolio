@@ -1,7 +1,8 @@
-# Reproducibility Guide
+# Reproducing the earlier retail exercise
 
-This guide rebuilds the retail analysis from the public UCI source. Raw data is not
-committed to GitHub; the download script retrieves it from the cited repository.
+This guide covers the four-group analysis of UCI Online Retail.
+The [working paper](../paper-summaries/customer-segmentation.md) uses Online Retail II and The Complete Journey to evaluate later purchases.
+These instructions apply only to the earlier exercise.
 
 ## Environment
 
@@ -28,7 +29,7 @@ jupyter nbconvert --execute --to notebook --inplace \
 python project_1_retail_customer_segmentation/validate_outputs.py
 ```
 
-On Windows PowerShell, activate the environment with `.venv\\Scripts\\Activate.ps1`.
+On Windows PowerShell, activate the environment with `.venv\Scripts\Activate.ps1`.
 
 ## Expected validation results
 
@@ -53,7 +54,6 @@ required.
 The run refreshes these artifacts:
 
 - `outputs/summary.json`
-- `outputs/quality_summary.csv`
 - `outputs/customer_segments.csv`
 - `outputs/segment_summary.csv`
 - `outputs/monthly_revenue.csv`

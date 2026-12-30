@@ -1,47 +1,25 @@
-# Rong Zhao - Research-Oriented Analytics Portfolio
+# Rong Zhao · Quantitative marketing
 
-Two reproducible projects at the intersection of business analytics, quantitative
-marketing, and information systems:
+I study how well past purchases and campaign records predict customer behavior.
 
-1. **E-commerce Customer Segmentation & Revenue Strategy**  
-   SQL KPIs, RFM analysis, K-means clustering, and campaign recommendations.
-2. **Bank Marketing Campaign Optimization**  
-   SQL conversion analysis, classification pipelines, leakage prevention, lift, and
-   targeting strategy.
+## Sole-authored working papers
 
-Both projects use public UCI datasets under CC BY 4.0 and include executed notebooks,
-standalone SQL, saved results, charts, research limitations, and a
-validation report. Raw source data is intentionally excluded from GitHub and can be
-downloaded with the included setup script.
+### [Selecting RFM Customer Segmentations: Historical Clustering Criteria and Prospective Outcome Validity](paper-summaries/customer-segmentation.md)
 
-## Start here
+Do the groups that best describe past purchases also give the most accurate estimates of who will buy again?
+I held segment membership fixed and evaluated repurchase probabilities over the next 90 days.
+At the final evaluation in each dataset, the historical criteria agreed on a grouping. A finer grouping gave more accurate estimates in both datasets.
 
-1. Review the two executed notebooks and their project-specific README files.
-2. Download the source data and rerun the notebooks locally when you want to reproduce
-   the analysis.
+### [Decision Time Information and the Validity of Response Models for Constrained Marketing](paper-summaries/response-models.md)
 
-## Reproduce locally
+If a bank can call only one in five customers, how well can it identify likely term deposit subscribers?
+Call duration improves apparent accuracy, but the bank cannot know it before dialing.
+I ranked contact records using customer attributes and prior campaign history.
+The top fifth of the ranking captured a smaller share of subscribers in the final block of the source file than in a random holdout.
 
-```bash
-git clone https://github.com/raymond99-sol/analytics-portfolio.git
-cd analytics-portfolio
-python -m venv .venv
-source .venv/bin/activate
-pip install -r project_1_retail_customer_segmentation/requirements.txt
-python download_data.py
-jupyter lab
-```
+## Earlier analyses
 
-Open either notebook. Each notebook can resolve its project directory when Jupyter is
-launched from the repository root or from the individual project folder.
+The notebooks document earlier analyses. Neither is a replication package for the corresponding paper.
 
-## Project highlights
-
-- **Retail segmentation:** 541,909 raw invoice lines, 4,338 customers, and an RFM-based
-  Champions segment representing 16.6% of customers and 64.9% of cleaned revenue;
-  K=2 through K=8 diagnostics and repeated-seed stability make the K=4 choice auditable.
-- **Bank campaign optimization:** predictor-by-predictor decision-time auditing,
-  four-model training-only selection, nested calibration choice, paired bootstrap
-  uncertainty, information-set sensitivity, and resource-constrained targeting. The
-  conservative planning model is separated from richer operational and invalid
-  post-contact specifications.
+- [Retail segmentation](project_1_retail_customer_segmentation/) describes four customer groups (K = 4) in UCI Online Retail. It does not evaluate later purchases.
+- [Bank marketing](project_2_bank_campaign_optimization/) covers the random holdout. The working paper also evaluates records in source-file order.

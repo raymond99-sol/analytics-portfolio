@@ -1,4 +1,7 @@
-# Reproducibility
+# Reproducing the earlier bank analysis
+
+These instructions reproduce the random holdout analysis.
+The [working paper](../paper-summaries/response-models.md) also evaluates records in source-file order. The code here does not include that comparison.
 
 ## Source and environment
 

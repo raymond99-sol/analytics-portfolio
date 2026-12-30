@@ -1,43 +1,22 @@
-# Research Brief: Behavioral Segmentation in Online Retail
+# How the earlier retail exercise formed four groups
 
-## Research question
+This note covers the [Online Retail exercise](README.md).
+The [working paper](../paper-summaries/customer-segmentation.md) evaluates later repurchases in two other sources.
 
-How concentrated is customer value across purchasing-behavior segments, and which groups
-should an online retailer prioritize for retention, reactivation, and second-purchase tests?
+## Which transactions counted
 
-## Design
+I excluded cancellations, transactions without customer identifiers, and lines with nonpositive quantities or prices.
+The cleaned records covered 18,532 orders by 4,338 customers.
+I measured recency, frequency, and monetary value for each customer, then applied a log transformation and standardized each measure.
 
-The study uses 541,909 invoice-line observations from the UCI Online Retail dataset. After
-excluding cancellations, missing customer identifiers, and non-positive quantities or
-prices, it constructs customer-level recency, frequency, and monetary value features.
-Because these measures are strongly right-skewed, the analysis applies `log1p`
-transformation and standardization before K-means clustering.
+## Why four groups appear in the notebook
 
-K=4 is treated as a decision-oriented segmentation choice rather than a uniquely true
-number of customer types. The notebook compares K=2 through K=8 using silhouette scores
-and evaluates K=4 stability across repeated random seeds with adjusted Rand index.
+I compared K-means solutions with two to eight groups.
+The silhouette score, a measure of separation between groups, peaked at 0.433 for two groups.
+The four-group solution scored 0.336. I kept it to describe a wider range of purchase patterns.
 
-## Main evidence
+I repeated the four-group analysis with 25 random seeds.
+The mean adjusted Rand index of 0.952 indicates that assignments were similar across runs.
+That check measures sensitivity to initialization. It says nothing about how accurately the groups predict later purchases.
 
-- The cleaned data contain 4,338 customers, 18,532 orders, and GBP 8.91 million in revenue.
-- The Champions segment includes 720 customers, or 16.6% of the customer base.
-- Champions account for 64.9% of cleaned revenue, indicating substantial value concentration.
-- K=2 produces the strongest geometric separation (silhouette 0.433). K=4 is retained
-  because it yields a more actionable four-part targeting framework while remaining stable
-  across 25 random seeds (mean adjusted Rand index 0.952; minimum 0.915).
-- At Risk customers form a large reactivation pool, but the observational data cannot show
-  whether discounts would create incremental purchases.
-
-## Interpretation
-
-The segmentation is useful as a targeting framework: protect high-value active customers,
-test reactivation offers on inactive customers, and develop newer customers toward a second
-purchase. The recommended actions are hypotheses for experiments, not estimates of causal
-effects.
-
-## Limitations and next study
-
-The source lacks product cost, margin, marketing exposure, demographics, and randomized
-treatment. A stronger follow-up would randomly assign eligible At Risk customers to a
-reactivation message or holdout group, preregister primary outcomes, and estimate incremental
-revenue and margin with confidence intervals.
+[Cluster diagnostics](outputs/cluster_diagnostics.csv) · [Stability checks](outputs/cluster_stability.csv)
