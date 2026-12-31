@@ -1,5 +1,5 @@
--- Portfolio project: Bank marketing campaign optimization
--- Table grain: one campaign observation per customer contact record.
+-- Descriptive counts for the earlier bank analysis, before splitting the sample.
+-- Each row in campaign is a contact record after exact duplicate removal.
 
 -- 1. Overall subscription rate
 SELECT

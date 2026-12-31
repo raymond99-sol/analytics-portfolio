@@ -9,3 +9,29 @@ __pycache__/
 # Downloaded source data is reproducible through download_data.py
 project_1_retail_customer_segmentation/data/
 project_2_bank_campaign_optimization/data/
+
+# Local documents, working directories and backup files
+*.bundle
+*.patch
+*.doc
+*.docx
+*.pdf
+*.xlsx
+*.pptx
+*.env
+.env*
+*.key
+*.pem
+paper/
+archives/
+drafts/
+private/
+*_HANDOFF.md
+*_AUDIT.md
+*_FOR_*.md
+SHA256SUMS*.txt
+
+# Local runs and unprocessed downloads
+**/outputs/holdout_summary.md
+*.csv
+!**/outputs/*.csv

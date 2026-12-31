@@ -1,7 +1,8 @@
-"""Independent integrity checks for the publication-upgrade outputs."""
+"""Check the original bank holdout tables and, optionally, the published results note."""
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 from pathlib import Path
@@ -45,9 +46,16 @@ def assert_finite(frame: pd.DataFrame, columns: list[str]) -> None:
 
 
 def main() -> None:
+    if not __debug__:
+        raise RuntimeError("Run the checks without Python optimization.")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--saved", action="store_true",
+        help="Check the released tables against the results note without requiring a download.",
+    )
+    args = parser.parse_args()
     assert REQUIRED_OUTPUTS <= {path.name for path in OUTPUT_DIR.iterdir()}
     assert REQUIRED_CHARTS <= {path.name for path in (OUTPUT_DIR / "charts").glob("*.png")}
-    assert (PROJECT_DIR / "PAPER_RESULTS.md").exists()
 
     summary = json.loads((OUTPUT_DIR / "summary.json").read_text(encoding="utf-8"))
     audit = pd.read_csv(OUTPUT_DIR / "feature_availability_audit.csv")
@@ -68,7 +76,21 @@ def main() -> None:
     leakage = pd.read_csv(OUTPUT_DIR / "leakage_audit.csv")
     importance = pd.read_csv(OUTPUT_DIR / "permutation_importance.csv")
 
-    assert sha256(DATA_PATH) == EXPECTED_HASH == summary["data_sha256"]
+    assert summary["data_sha256"] == EXPECTED_HASH
+    if DATA_PATH.is_file():
+        assert sha256(DATA_PATH) == EXPECTED_HASH
+    elif args.saved:
+        print("Source file absent. Checking saved results only.")
+    else:
+        parser.error("Download the bank data first or use --saved to check the published tables.")
+    quality = pd.read_csv(OUTPUT_DIR / "data_quality.csv").set_index("Check")["Value"]
+    assert quality["Source hash"] == EXPECTED_HASH
+    for label, key in [
+        ("Raw rows", "raw_rows"), ("Exact duplicate rows", "duplicate_rows"),
+        ("Analysis rows", "analysis_rows"), ("Positive outcomes", "positive_outcomes"),
+    ]:
+        assert int(quality[label]) == summary[key]
+    assert summary["analysis_rows"] == summary["train_rows"] + summary["holdout_rows"]
     assert summary["raw_rows"] - summary["duplicate_rows"] == summary["analysis_rows"]
     assert len(audit) == 21 and audit["Feature"].nunique() == 21
     assert set(audit.loc[audit["Primary_Model_Allowed"], "Feature"]) == set(summary["primary_features"])
@@ -97,6 +119,16 @@ def main() -> None:
     top20 = budget.loc[np.isclose(budget["contact_share"], 0.2)].iloc[0]
     assert np.isclose(top20["lift"], summary["top_20_lift"])
     assert np.isclose(top20["responder_capture"], summary["top_20_capture"])
+    assert np.isclose(final["Top20_Capture"], top20["responder_capture"])
+    assert np.isclose(final["Top20_Lift"], top20["lift"])
+    subscribers = int(budget.iloc[-1]["subscribers_captured"])
+    assert np.allclose(budget["responder_capture"], budget["subscribers_captured"] / subscribers)
+    assert np.allclose(budget["conversion_rate"], budget["subscribers_captured"] / budget["contact_records"])
+    assert np.allclose(budget["lift"], budget["responder_capture"] / budget["selected_record_share"])
+    assert np.allclose(budget["selected_record_share"], budget["contact_records"] / summary["holdout_rows"])
+    assert np.allclose(
+        budget["contacts_per_observed_subscriber"], budget["contact_records"] / budget["subscribers_captured"]
+    )
 
     assert int(deciles["ContactRecords"].sum()) == summary["holdout_rows"]
     assert int(deciles["Subscribers"].sum()) == int(budget.iloc[-1]["subscribers_captured"])
@@ -106,6 +138,12 @@ def main() -> None:
     required_intervals = {"ROC_AUC", "PR_AUC", "Brier_Score", "Top10_Capture", "Top20_Capture", "Top30_Capture", "Top20_Lift"}
     assert set(intervals["Metric"]) == required_intervals
     assert ((intervals["CI95_Lower"] <= intervals["Estimate"]) & (intervals["Estimate"] <= intervals["CI95_Upper"])).all()
+    estimates = intervals.set_index("Metric")["Estimate"]
+    for metric in ("ROC_AUC", "PR_AUC", "Brier_Score", "Top20_Capture", "Top20_Lift"):
+        assert np.isclose(estimates[metric], final[metric])
+    for percent in (10, 20, 30):
+        row = budget.loc[np.isclose(budget["contact_share"], percent / 100)].iloc[0]
+        assert np.isclose(estimates[f"Top{percent}_Capture"], row["responder_capture"])
     assert (intervals["Bootstrap_Samples"] == 1_000).all()
     assert (pairwise["Bootstrap_Samples"] == 1_000).all()
     assert_finite(pairwise, ["Estimate", "CI95_Lower", "CI95_Upper"])
@@ -120,6 +158,9 @@ def main() -> None:
     assert information["Primary"].sum() == 1
     primary = information.loc[information["Primary"]].iloc[0]
     assert primary["Information_Set"] == summary["primary_information_set"]
+    for metric in ("PR_AUC", "ROC_AUC", "Brier_Score"):
+        assert np.isclose(primary[f"Holdout_{metric}"], final[metric])
+    assert np.isclose(primary["Top20_Capture"], final["Top20_Capture"])
     assert set(primary["Features"].split("|")) == set(summary["primary_features"])
     expected_information_pairs = {
         ("Strict planning (primary)", "Planning plus macro context", "PR_AUC"),
@@ -178,20 +219,26 @@ def main() -> None:
     assert leakage["Deployable"].tolist() == [True, False]
     assert leakage.iloc[1]["PR_AUC"] > leakage.iloc[0]["PR_AUC"]
     assert summary["final_model"] not in leakage.loc[leakage["Includes_Duration"], "Feature_Set"].tolist()
-    assert all(summary["validation_checks"].values())
+    assert np.isclose(invalid["PR_AUC"], summary["leaky_model_pr_auc"])
+    assert np.isclose(invalid["ROC_AUC"], summary["leaky_model_roc_auc"])
+    assert summary["validation_checks"] and all(summary["validation_checks"].values())
 
-    paper = (PROJECT_DIR / "PAPER_RESULTS.md").read_text(encoding="utf-8")
-    required_snippets = [
-        f"{summary['analysis_rows']:,} observations",
-        f"PR-AUC {summary['pr_auc']:.3f}",
-        f"ROC-AUC {summary['roc_auc']:.3f}",
-        f"Brier score {summary['brier_score']:.3f}",
-        f"capture was {summary['top_20_capture']:.1%}",
-        f"lift was {summary['top_20_lift']:.2f}x",
-        f"to {summary['leaky_model_pr_auc']:.3f}",
-    ]
-    assert all(snippet in paper for snippet in required_snippets)
-    print("All publication-upgrade validation checks passed.")
+    if args.saved:
+        note = (PROJECT_DIR / "PAPER_RESULTS.md").read_text(encoding="utf-8")
+        required_snippets = [
+            f"{int(top20['contact_records']):,} contacts",
+            f"{int(top20['subscribers_captured']):,} observed subscribers out of {subscribers:,}",
+            f"{summary['analysis_rows']:,} observations",
+            f"PR-AUC {summary['pr_auc']:.3f}",
+            f"ROC-AUC {summary['roc_auc']:.3f}",
+            f"Brier score {summary['brier_score']:.3f}",
+            f"capture was {summary['top_20_capture']:.1%}",
+            f"lift was {summary['top_20_lift']:.2f}x",
+            f"to {summary['leaky_model_pr_auc']:.3f}",
+        ]
+        assert all(snippet in note for snippet in required_snippets)
+        print("The saved bank results agree with the results note.")
+    print("All bank output checks passed.")
 
 
 if __name__ == "__main__":

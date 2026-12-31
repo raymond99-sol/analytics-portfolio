@@ -1,9 +1,10 @@
-"""Download the two public UCI datasets used by the portfolio notebooks."""
+"""Download the two public UCI datasets for the earlier retail and bank analyses."""
 
 from __future__ import annotations
 
 import argparse
 import shutil
+import ssl
 import tempfile
 import urllib.request
 import zipfile
@@ -17,7 +18,15 @@ BANK_URL = "https://archive.ics.uci.edu/static/public/222/bank%2Bmarketing.zip"
 
 def download(url: str, destination: Path) -> None:
     print(f"Downloading {url}")
-    with urllib.request.urlopen(url) as response, destination.open("wb") as output:
+    context = ssl.create_default_context()
+    # Some Python installations have no system CA bundle configured.
+    if not context.get_ca_certs() and not ssl.get_default_verify_paths().capath:
+        try:
+            import certifi
+        except ImportError as exc:
+            raise RuntimeError("Configure trusted CA certificates or install certifi.") from exc
+        context.load_verify_locations(cafile=certifi.where())
+    with urllib.request.urlopen(url, context=context, timeout=90) as response, destination.open("wb") as output:
         shutil.copyfileobj(response, output)
 
 
@@ -49,7 +58,7 @@ def prepare_bank(temp_dir: Path) -> None:
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Download public source data for one or both portfolio projects."
+        description="Download public source data for the retail analysis, the bank analysis, or both."
     )
     parser.add_argument(
         "--project",

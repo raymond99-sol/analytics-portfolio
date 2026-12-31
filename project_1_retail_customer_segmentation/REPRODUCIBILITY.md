@@ -13,17 +13,17 @@ These instructions apply only to the earlier exercise.
 The committed outputs were validated with Python 3.12.13, pandas 2.2.3, NumPy 2.3.5,
 scikit-learn 1.8.0, matplotlib 3.10.8, and openpyxl 3.1.5.
 
-## Clean-room run
+## Reproduce the calculations
 
-From the repository root:
+Use a fresh copy. The notebook updates its saved outputs. Run these commands from the repository root.
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
-pip install -r project_1_retail_customer_segmentation/requirements.txt
+python -m pip install -r project_1_retail_customer_segmentation/requirements.txt
 python download_data.py --project retail
-jupyter nbconvert --execute --to notebook --inplace \
+python -m jupyter nbconvert --execute --to notebook --inplace \
   --ExecutePreprocessor.timeout=600 \
   project_1_retail_customer_segmentation/retail_customer_segmentation.ipynb
 python project_1_retail_customer_segmentation/validate_outputs.py
@@ -33,8 +33,7 @@ On Windows PowerShell, activate the environment with `.venv\Scripts\Activate.ps1
 
 ## Expected validation results
 
-The executed notebook must finish without an exception and report all validation checks
-as `true`. The headline results should reconcile to:
+The executed notebook should report all validation checks as `true`. Compare the results with the following values.
 
 - 541,909 raw invoice lines
 - 4,338 modeled customers
@@ -46,12 +45,11 @@ as `true`. The headline results should reconcile to:
 - Mean adjusted Rand index of 0.952 across 25 random seeds (minimum 0.915)
 
 Small floating-point differences across supported package versions are acceptable. Counts
-should remain unchanged; use the validated versions above when exact segment membership is
-required.
+should remain unchanged. The validated versions above provide a reference environment.
 
-## Output contract
+## Files produced
 
-The run refreshes these artifacts:
+The notebook refreshes the following files.
 
 - `outputs/summary.json`
 - `outputs/customer_segments.csv`
@@ -64,10 +62,14 @@ The run refreshes these artifacts:
 - `outputs/charts/monthly_revenue.png`
 - `outputs/charts/frequency_monetary_scatter.png`
 - `outputs/charts/cluster_diagnostics.png`
-- `validate_outputs.py` prints `All retail output checks passed.`
+- `outputs/retail_analysis.sqlite` (local only)
 
-## Interpretation boundary
+Run the queries in [customer_analysis.sql](sql/customer_analysis.sql) against the `transactions` table in this local database. The validator prints `All retail output checks passed.`
+
+## Interpretation
 
 Reproducibility confirms that the calculations can be regenerated from the cited data. It
 does not establish causal campaign effects, profitability, or generalizability beyond the
 retailer and period represented in the source.
+
+[Earlier retail exercise](README.md)

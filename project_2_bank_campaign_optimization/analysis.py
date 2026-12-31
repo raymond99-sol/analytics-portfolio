@@ -1,7 +1,7 @@
-"""Publication-oriented, reproducible bank campaign targeting analysis.
+"""Bank response ranking on the original random holdout.
 
 Model and calibration selection use training data only. The fixed holdout is used for
-prespecified final comparisons and is explicitly treated as a development holdout.
+comparisons within this analysis. Earlier work examined this same holdout.
 """
 
 from __future__ import annotations
@@ -452,31 +452,32 @@ def save_charts(chart_dir: Path, cv: pd.DataFrame, deciles: pd.DataFrame, calibr
     fig.tight_layout(); fig.savefig(chart_dir / "permutation_importance.png", dpi=180, bbox_inches="tight"); plt.close(fig)
 
 
-def render_paper_results(summary: dict[str, object], cv: pd.DataFrame, budget: pd.DataFrame, intervals: pd.DataFrame, pairwise: pd.DataFrame, calibration: pd.DataFrame, leakage: pd.DataFrame, information: pd.DataFrame, duplicates: pd.DataFrame, importance: pd.DataFrame) -> str:
-    ci = intervals.set_index("Metric"); top20 = budget.loc[np.isclose(budget["contact_share"], 0.20)].iloc[0]
-    valid, leaky = leakage.iloc[0], leakage.iloc[1]
-    training_cal = calibration.loc[(calibration["Evaluation_Split"] == "Training nested OOF") & calibration["Selected"]].iloc[0]
-    holdout_cal = calibration.loc[(calibration["Evaluation_Split"] == "Fixed holdout") & calibration["Selected"]].iloc[0]
-    lines = ["# Paper-Ready Results", "", "All values below are generated from saved machine-readable outputs. This is manuscript input, not a completed paper.", "", "## Sample and estimand", "", f"The UCI extract contains {summary['raw_rows']:,} contact records. The primary analysis removes {summary['duplicate_rows']:,} exact duplicate rows, leaving {summary['analysis_rows']:,} observations and {summary['positive_outcomes']:,} observed subscriptions ({summary['subscription_rate']:.1%}). The estimand is out-of-sample response propensity and ranking performance, not the causal effect of a marketing contact.", "", "## Decision-time information set", "", f"The conservative primary specification uses {len(summary['primary_features'])} planning-time predictors: {', '.join(f'`{x}`' for x in summary['primary_features'])}. Raw `campaign`, scheduled-contact fields, contemporaneous macroeconomic fields, and post-contact `duration` are excluded. `campaign_prior = campaign - 1` is used only in operational sensitivity analysis. This implements decision C: compare multiple information sets while retaining the strict planning set as primary.", "", "## Model development and validation", "", f"A stratified 80/20 split yields {summary['train_rows']:,} training and {summary['holdout_rows']:,} holdout observations. Five-fold training-only PR-AUC selected {summary['selected_base_model']}; nested training-only Brier score selected {summary['calibration_method_label']} calibration. The holdout was used in earlier repository analyses and is a development holdout, not a pristine prospective test.", ""]
-    for row in cv.itertuples(): lines.append(f"- {row.Model}: PR-AUC {row.PR_AUC_Mean:.3f} (fold SD {row.PR_AUC_Std:.3f}); ROC-AUC {row.ROC_AUC_Mean:.3f} (fold SD {row.ROC_AUC_Std:.3f}).")
-    lines += ["", "## Fixed-holdout results", "", f"The final {summary['final_model']} achieved PR-AUC {summary['pr_auc']:.3f} (95% bootstrap CI {ci.loc['PR_AUC', 'CI95_Lower']:.3f}-{ci.loc['PR_AUC', 'CI95_Upper']:.3f}), ROC-AUC {summary['roc_auc']:.3f} (95% CI {ci.loc['ROC_AUC', 'CI95_Lower']:.3f}-{ci.loc['ROC_AUC', 'CI95_Upper']:.3f}), Brier score {summary['brier_score']:.3f} (95% CI {ci.loc['Brier_Score', 'CI95_Lower']:.3f}-{ci.loc['Brier_Score', 'CI95_Upper']:.3f}), and log loss {summary['log_loss']:.3f}.", "", "### Paired model uncertainty", ""]
-    for row in pairwise.loc[pairwise["Metric"].isin(["PR_AUC", "Top20_Capture"])].itertuples(): lines.append(f"- Final vs {row.Comparator}, {row.Metric}: delta {row.Estimate:+.3f} (95% CI {row.CI95_Lower:+.3f} to {row.CI95_Upper:+.3f}; positive favors final).")
-    lines += ["", "## Probability calibration", "", f"The selected training-only specification had Brier score {training_cal['Brier_Score']:.3f} and log loss {training_cal['Log_Loss']:.3f}. On the holdout, Brier score was {holdout_cal['Brier_Score']:.3f} and log loss was {holdout_cal['Log_Loss']:.3f}.", "", "## Resource-constrained targeting", ""]
-    for share in (0.10, 0.20, 0.30, 0.40):
-        row = budget.loc[np.isclose(budget["contact_share"], share)].iloc[0]
-        lines.append(f"- Top {share:.0%}: {int(row['contact_records']):,} contacts; {int(row['subscribers_captured']):,} observed subscribers; {row['conversion_rate']:.1%} conversion; {row['responder_capture']:.1%} capture; {row['lift']:.2f}x lift; {row['contacts_per_observed_subscriber']:.2f} contacts per observed subscriber.")
-    lines += ["", f"At 20%, capture was {top20['responder_capture']:.1%} (95% CI {ci.loc['Top20_Capture', 'CI95_Lower']:.1%}-{ci.loc['Top20_Capture', 'CI95_Upper']:.1%}) and lift was {top20['lift']:.2f}x (95% CI {ci.loc['Top20_Lift', 'CI95_Lower']:.2f}-{ci.loc['Top20_Lift', 'CI95_Upper']:.2f}). These are observational ranking quantities, not incremental causal effects.", "", "## Information timing and leakage", ""]
-    for row in information.itertuples(): lines.append(f"- {row.Information_Set}: holdout PR-AUC {row.Holdout_PR_AUC:.3f}, ROC-AUC {row.Holdout_ROC_AUC:.3f}, top-20% capture {row.Top20_Capture:.1%}.")
-    lines += ["", f"Adding post-contact `duration` increased comparable holdout ROC-AUC from {valid['ROC_AUC']:.3f} to {leaky['ROC_AUC']:.3f}, PR-AUC from {valid['PR_AUC']:.3f} to {leaky['PR_AUC']:.3f}, and top-20% capture from {valid['Top20_Capture']:.1%} to {leaky['Top20_Capture']:.1%}. The leaky model is not deployable.", "", "## Duplicate sensitivity", "", f"Retaining all 12 exact duplicate rows changed holdout PR-AUC by {duplicates.iloc[1]['PR_AUC'] - duplicates.iloc[0]['PR_AUC']:+.3f}. Without customer IDs, accidental duplicates cannot be distinguished from distinct identical contacts.", "", "## Predictive associations", ""]
-    for row in importance.nlargest(5, "Importance_Mean").itertuples(): lines.append(f"- `{row.Feature}`: mean PR-AUC decrease {row.Importance_Mean:.4f} (SD {row.Importance_SD:.4f}).")
-    lines += ["", "These are predictive associations, not causal effects.", "", "## Material limitations", "", "- No stable customer identifier is available, so repeated customers cannot be grouped during splitting.", "- Month and weekday do not support a defensible row-level chronological split across May 2008-November 2010.", "- The historical sample is from one Portuguese bank; validity for modern campaigns, other countries, digital channels, or other populations is not established.", "- Observed subscription is not incremental response caused by calling; these are propensity models, not treatment-effect models.", "- Contact cost and customer lifetime value are unavailable, so monetary ROI is not estimated.", "- The repository's holdout was analyzed previously and is not a pristine prospective external validation.", "- Future research should use customer IDs, true timestamps, prospective temporal validation, and randomized policy evaluation with observed costs and value.", ""]
-    return "\n".join(lines)
+def render_holdout_summary(summary: dict[str, object], budget: pd.DataFrame) -> str:
+    """Describe a local run using its own contact counts and model estimates."""
+    top = budget.loc[np.isclose(budget["contact_share"], 0.20)].iloc[0]
+    subscribers = int(budget.iloc[-1]["subscribers_captured"])
+    return (
+        "# Local results for the random holdout\n\n"
+        f"The holdout contains {summary['holdout_rows']:,} contact records. "
+        f"The top {int(top['contact_records']):,} records include "
+        f"{int(top['subscribers_captured']):,} of {subscribers:,} observed subscribers "
+        f"({top['responder_capture']:.1%}).\n\n"
+        f"The selected model was {summary['final_model']}. "
+        f"Average precision was {summary['pr_auc']:.3f}, "
+        f"ROC AUC was {summary['roc_auc']:.3f}, "
+        f"and the Brier score was {summary['brier_score']:.3f}.\n\n"
+        "The ranking describes observed subscriptions in a development sample. "
+        "It cannot measure the effect of calling.\n"
+    )
 
 
 def run_analysis(
     project_dir: Path | None = None,
     write_manuscript_files: bool = True,
 ) -> dict[str, object]:
+    """Update outputs only. The existing write_manuscript_files option now
+    controls a local summary in outputs/ and leaves the study notes untouched.
+    """
     project_dir = project_dir or resolve_project_dir()
     data_path, output_dir = project_dir / "data" / "bank-additional-full.csv", project_dir / "outputs"
     chart_dir = output_dir / "charts"; output_dir.mkdir(exist_ok=True); chart_dir.mkdir(exist_ok=True)
@@ -618,7 +619,9 @@ def run_analysis(
     save_charts(chart_dir, selection, deciles, calibration_table, information, leakage, importance, final_label)
     (output_dir / "summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
     if write_manuscript_files:
-        (project_dir / "PAPER_RESULTS.md").write_text(render_paper_results(summary, selection, budget, intervals, pairwise, calibration_metrics, leakage, information, duplicates, importance), encoding="utf-8")
+        (output_dir / "holdout_summary.md").write_text(
+            render_holdout_summary(summary, budget), encoding="utf-8"
+        )
     return {"summary": summary, "data_quality": quality, "feature_availability_audit": audit, "cv_summary": selection, "holdout_metrics": model_metrics, "bootstrap_intervals": intervals, "model_pairwise_bootstrap": pairwise, "budget_metrics": budget, "information_set_comparison": information, "information_set_pairwise_bootstrap": information_pairwise, "duplicate_sensitivity": duplicates, "leakage_audit": leakage, "permutation_importance": importance}
 
 

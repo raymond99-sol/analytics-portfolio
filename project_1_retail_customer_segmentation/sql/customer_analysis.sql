@@ -1,5 +1,5 @@
--- Portfolio project: E-commerce customer segmentation
--- Table grain: one cleaned invoice line per row.
+-- Purchase summaries for the four-group Online Retail exercise.
+-- Each row in transactions is a cleaned invoice line.
 
 -- 1. Core revenue KPIs
 SELECT
