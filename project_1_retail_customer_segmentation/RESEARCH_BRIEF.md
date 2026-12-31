@@ -1,7 +1,7 @@
 # How the earlier retail exercise formed four groups
 
-This note covers the [Online Retail exercise](README.md).
-The [working paper](../paper-summaries/customer-segmentation.md) evaluates later repurchases in two other sources.
+This [exercise](README.md) describes past purchases in UCI Online Retail.
+The [working paper](../paper-summaries/customer-segmentation.md) extends the observation period with Online Retail II and evaluates repurchase probabilities in both Online Retail II and The Complete Journey.
 
 ## Which transactions counted
 

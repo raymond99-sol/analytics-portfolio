@@ -1,8 +1,9 @@
 # Earlier retail exercise
 
 This notebook describes four groups of customers in UCI Online Retail.
-The [working paper on customer segmentation](../paper-summaries/customer-segmentation.md) uses Online Retail II and The Complete Journey to evaluate 90-day repurchase probabilities.
-The notebook does not reproduce that study.
+The same transactions also appear in Online Retail II, which covers a longer period.
+The [working paper on customer segmentation](../paper-summaries/customer-segmentation.md) uses that longer history and a separate grocery dataset to evaluate 90-day repurchase probabilities.
+This notebook covers only the descriptive exercise.
 
 ## How spending varied across groups
 

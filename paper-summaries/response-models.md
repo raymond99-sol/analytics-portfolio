@@ -2,30 +2,31 @@
 
 Rong Zhao · Sole-authored working paper
 
-A bank has enough capacity to call one in five potential customers. Which records would a response model rank highest when the bank draws up the list?
+A bank can call only a fifth of the people on its list. How well can a model identify likely term deposit subscribers using information the bank has when it chooses whom to call?
 
-## What the bank knows when it chooses whom to call
+## What the bank knows when it draws up the list
 
-I used the [UCI Bank Marketing](https://doi.org/10.24432/C5K306) records for a Portuguese bank's term deposit campaigns.
+I used [UCI Bank Marketing](https://doi.org/10.24432/C5K306) records from a Portuguese bank.
 The planning model uses customer attributes and prior campaign history.
-Adding call duration makes the ranking look more accurate. The bank cannot use that information when it decides whom to call.
+I examined scheduled contact details and economic conditions separately.
+Adding call duration improves the apparent ranking, but the bank cannot observe it before dialing.
 
 ## How I evaluated the ranking
 
-Within each test sample, I measured the share of all observed subscribers in the top 20% of ranked records.
-The planning model captured a smaller share in the final fifth of the source file than in the original random holdout.
+In each test sample, I counted how many observed subscribers appeared in the top 20% of ranked records.
+I divided that count by the total number of subscribers in the sample.
+The planning model captured a smaller share when I evaluated it on the final fifth of the source file than on a random holdout.
 
-The two analyses also differed in how I fit and calibrated the model.
-I repeated the random comparison with the fitting and calibration procedure I used for the source-order analysis.
-The gap persisted, so the change in procedure alone could not explain it.
+Those comparisons also differed in how I fit and calibrated the model.
+I repeated the random comparison using the same fitting and calibration procedure as in the ordered comparison.
+The gap persisted. Changing the procedure alone could not explain it.
 
-The file lacks complete dates for individual contacts, so the ordered comparison tests sensitivity to record order.
-It cannot establish how the model would perform in a future campaign.
-The analysis measures how well the model identifies likely subscribers. It does not estimate how many additional subscriptions a call caused.
+The file lacks complete contact dates. The ordered comparison shows sensitivity to how the sample was split, but it cannot establish performance in a future campaign.
+The records also cannot show who would have subscribed without a call.
 
-## Related work in this repository
+## How the earlier analysis relates to this study
 
-The [earlier bank analysis](../project_2_bank_campaign_optimization/) reports 45.5% capture in the original random holdout.
-The paper adds the source-order evaluation and the matched random comparison. The public code covers only the original analysis.
+In the [earlier random holdout](../project_2_bank_campaign_optimization/), the top fifth included 422 of 928 observed subscribers (45.5%).
+The paper adds the comparison in source-file order and the matched random comparison. The public code covers only the original analysis.
 
 [Both working papers](../README.md)
