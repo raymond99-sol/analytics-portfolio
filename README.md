@@ -1,6 +1,6 @@
-# Rong Zhao | Quantitative marketing
+# Rong Zhao | Selected Research
 
-I study how to evaluate models of customer behavior. My work asks what a firm can learn from past purchases and which information it can use when deciding whom to contact.
+I study how to evaluate predictions of customer behavior. My two working papers in quantitative marketing examine whether customer groups distinguish later purchases and how a bank can rank likely subscribers using information available before it calls.
 
 ## Sole-authored working papers
 
